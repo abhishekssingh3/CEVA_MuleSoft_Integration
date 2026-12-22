@@ -1,4 +1,4 @@
-# CEVA MuleSoft Order Integration – Migration POC
+# CEVA MuleSoft Order Integration –  POC
 
 ## 1. Overview
 
