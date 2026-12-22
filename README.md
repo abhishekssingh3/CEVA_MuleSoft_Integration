@@ -103,6 +103,7 @@ CEVA_MuleSoft_Order_Integration/
     |       |-- mappings/
     |           |-- order-request.dwl
     |           |-- order-response.dwl
+    |           |-- validate-order.dwl
     |
     |-- test/
         |
@@ -111,6 +112,7 @@ CEVA_MuleSoft_Order_Integration/
             |-- expected-downstream-order.json
             |-- mock-downstream-response.json
             |-- invalid-order.json
+            |--missing-sku.json
 ```
 
 ## 6. API Details
