@@ -2,70 +2,82 @@
 
 ## 1. Purpose
 
-This document records the origin, adaptation and intended use of the MuleSoft application used in the CEVA AI-assisted integration migration POC.
+This document records the technical reference, adaptation and intended use of the MuleSoft application included in the CEVA AI-Assisted Integration Migration Proof of Concept (POC).
 
-It provides basic source traceability and distinguishes the original demonstration material from the synthetic CEVA order integration scenario.
+It provides source traceability, documents the changes made for the order-processing scenario and distinguishes the original sample functionality from the adapted demonstration implementation.
 
-## 2. Original Sample
+## 2. Technical Reference
 
-The starting point for this project was the Mule API Integration sample obtained from the WSO2 integration-samples repository.
+The initial technical reference for the application was the Mule API Integration sample available in the WSO2 integration-samples repository.
 
-Original repository:
+**Original repository:**
 
 https://github.com/wso2/integration-samples
 
-Original sample directory:
+**Original sample directory:**
 
 `integrator-default-profile/third-party-integration-samples/Mule-API-Integration/`
 
-Original sample description:
+**Original sample name:**
 
 Mule Customer API Demo.
 
-The original application demonstrated:
+The original sample demonstrates common MuleSoft integration capabilities, including:
 
-- MuleSoft HTTP Listener.
-- GET and POST customer endpoints.
+- HTTP Listener-based REST endpoints.
+- GET and POST customer operations.
 - MySQL database connectivity.
-- Basic DataWeave transformations.
+- DataWeave transformations.
 - Mule global error handling.
 - Maven-based Mule application configuration.
 
-The original sample was used as a technical starting point, not as a CEVA business integration.
+The sample provided a technical reference for the MuleSoft application structure and integration implementation patterns.
 
-## 3. Adaptation Performed
+## 3. Adaptation and Enhancement
 
-The sample was adapted to represent a synthetic order-processing integration.
+The application was adapted and extended to represent a synthetic order-processing integration aligned with the CEVA migration POC scenario.
 
-| Original implementation | Adapted implementation |
+The adaptation involved replacing the original customer-management use case with an order-processing flow and introducing additional integration functionality.
+
+| Original sample capability | Adaptation in this project |
 |---|---|
-| Customer API | Order API |
+| Customer API | Order-processing REST API |
 | GET /customers | Removed |
 | POST /customers | Replaced with POST /orders |
-| MySQL database configuration | Removed |
-| Customer transformation | Order request transformation |
-| Customer response | Order acknowledgement response |
-| Database connector | Removed from intended dependencies |
-| No outbound REST integration | HTTP request to mock downstream endpoint |
-| Customer demo documentation | CEVA order integration documentation |
+| MySQL database configuration | Removed from the demonstration |
+| Customer data transformation | Order request transformation |
+| Customer response | Standardised order acknowledgement |
+| Database connector functionality | Replaced with mock downstream REST communication |
+| No outbound order submission flow | Added HTTP request to mock downstream endpoint |
+| Original customer demo documentation | New CEVA order integration documentation |
 
-## 4. New Demonstration Artefacts
+The resulting application represents a REST-to-REST integration scenario with request validation, data transformation, downstream communication, response transformation and error handling.
 
-The adapted project introduces:
+## 4. Demonstration-Specific Artefacts
 
-- `order-api.xml` – Mule integration flows.
-- `order-request.dwl` – Inbound-to-downstream order transformation.
-- `order-response.dwl` – Downstream-to-caller response transformation.
-- `order-api.yaml` – OpenAPI 3.0.3 contract.
-- `config.yaml` – Application and endpoint configuration.
-- `input-order.json` – Valid sample order.
-- `expected-downstream-order.json` – Expected transformed order.
-- `mock-downstream-response.json` – Simulated downstream acknowledgement.
-- `invalid-order.json` – Negative validation test input.
+The adapted application includes the following implementation artefacts:
+
+| Artefact | Purpose |
+|---|---|
+| `order-api.xml` | Mule application flows and integration orchestration |
+| `order-request.dwl` | Inbound-to-downstream order transformation |
+| `order-response.dwl` | Downstream acknowledgement transformation |
+| `validate-order.dwl` | Order validation logic |
+| `order-api.yaml` | OpenAPI 3.0.3 API specification |
+| `config.yaml` | Application and endpoint configuration |
+| `log4j2.xml` | Logging configuration |
+| `input-order.json` | Valid sample order |
+| `expected-downstream-order.json` | Expected transformed order |
+| `mock-downstream-response.json` | Simulated downstream acknowledgement |
+| `invalid-order.json` | Negative validation test input |
+| `missing-sku.json` | Missing SKU validation scenario |
+| `order-processing-test.xml` | MUnit test suite |
+
+These artefacts support the demonstration of the adapted integration scenario and provide a structured source package for migration assessment.
 
 ## 5. Synthetic Data and Endpoint Notice
 
-All order identifiers, customer identifiers, product codes, prices and endpoint values in this project are synthetic.
+All order identifiers, customer identifiers, product codes, prices and endpoint values used in this project are synthetic.
 
 The mock downstream API runs locally as part of the demonstration application.
 
@@ -75,20 +87,24 @@ No connection to CEVA production or non-production enterprise systems is configu
 
 ## 6. Intellectual Property and Licensing
 
-The original sample's licence and attribution requirements must be reviewed and retained when redistributing the adapted project.
+The original WSO2 sample is available through the WSO2 integration-samples repository, which identifies its licensing as Apache License 2.0.
 
-This adaptation record does not replace the original repository licence.
+Original source notices and applicable licence requirements must be preserved where relevant to any retained or adapted upstream material.
 
-The adapted application contains new demonstration-specific integration logic and documentation. The original sample should be acknowledged as the starting point.
+The Apache License 2.0 text and applicable copyright or attribution notices must accompany redistribution as required by the licence.
+
+This adaptation record does not replace the original repository licence or any applicable third-party notices.
+
+The demonstration-specific order-processing logic, mappings, configuration and documentation should be assessed separately for their applicable ownership and licensing.
 
 ## 7. Intended Use
 
-This project is intended for:
+The adapted application is intended to support:
 
 - MuleSoft source integration analysis.
-- Integration artefact inventory.
+- Integration artefact inventory and assessment.
 - DataWeave transformation analysis.
-- API and connector identification.
+- REST API and connector identification.
 - Common Integration Model (CIM) assessment.
 - AI-assisted source-to-target migration evaluation.
 - Functional parity and regression testing.
@@ -96,24 +112,35 @@ This project is intended for:
 
 ## 8. Known Limitations
 
-This sample is not a production integration.
+This application is a synthetic technical demonstration and is not intended for production deployment.
 
-Runtime compatibility, Maven packaging, Mule deployment, HTTP behaviour and automated tests must be validated independently.
+The current implementation does not include:
 
-The presence of an OpenAPI specification does not imply that all integration behaviour can be generated from the specification alone.
+- Real CEVA enterprise system connectivity.
+- Production database integration.
+- EDI, AS2 or B2B messaging.
+- Enterprise message queues or event streaming.
+- Production authentication and authorisation.
+- Production-grade retry and dead-letter handling.
+- High availability and performance testing.
 
-The original sample's licence and the target platform's supported artefact-generation capabilities must be considered before using the project in any external demonstration or redistribution.
+The presence of an OpenAPI specification does not imply that the complete integration behaviour can be generated from the API contract alone.
 
-## 9. Adaptation Status
+The source orchestration, transformation logic, connector behaviour, configuration and error handling must also be considered during migration assessment.
 
-**Project name:** CEVA MuleSoft Order Integration Demo
+## 9. Adaptation and Validation Status
 
-**Source platform:** MuleSoft
+| Attribute | Description |
+|---|---|
+| Project name | CEVA MuleSoft Order Integration |
+| Source platform | MuleSoft |
+| Target migration platform | SEEBURGER iPaaS |
+| Integration pattern | REST-to-REST order processing |
+| Demonstration type | Synthetic technical POC source application |
+| Technical reference | WSO2 Mule API Integration sample |
+| Application adaptation | Order-processing integration scenario |
+| Maven build | Successfully completed |
+| Local API verification | Performed |
+| MUnit automated test execution | Pending confirmation |
 
-**Target migration platform:** SEEBURGER iPaaS
-
-**Integration pattern:** REST-to-REST order processing
-
-**Demonstration type:** Synthetic technical POC source application
-
-**Validation status:** Under development; runtime and automated test validation pending.
+The application has been adapted to demonstrate the intended order-processing integration pattern. The Maven build and local API verification have been performed, while the complete automated MUnit test execution remains subject to confirmation in the target Mule runtime environment.
