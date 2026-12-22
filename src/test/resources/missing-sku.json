@@ -1,0 +1,15 @@
+
+{
+  "orderId": "CEVA-ORD-TEST-001",
+  "customer": {
+    "customerId": "CUST-100",
+    "name": "ABC Logistics"
+  },
+  "items": [
+    {
+      "quantity": 10,
+      "unitPrice": 25.50
+    }
+  ],
+  "currency": "USD"
+}

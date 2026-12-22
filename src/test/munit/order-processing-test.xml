@@ -1,0 +1,248 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:http="http://www.mulesoft.org/schema/mule/http"
+      xmlns:munit="http://www.mulesoft.org/schema/mule/munit"
+      xmlns:munit-tools="http://www.mulesoft.org/schema/mule/munit-tools"
+      xmlns="http://www.mulesoft.org/schema/mule/core"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="
+        http://www.mulesoft.org/schema/mule/core
+        http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+        http://www.mulesoft.org/schema/mule/http
+        http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+        http://www.mulesoft.org/schema/mule/munit
+        http://www.mulesoft.org/schema/mule/munit/current/mule-munit.xsd
+        http://www.mulesoft.org/schema/mule/munit-tools
+        http://www.mulesoft.org/schema/mule/munit-tools/current/mule-munit-tools.xsd">
+
+    <munit:config name="order-processing-test-suite"/>
+
+    <!-- Test client connects to the application's HTTP listener -->
+    <http:request-config name="testHttpRequestConfig">
+        <http:request-connection
+            host="localhost"
+            port="9090"/>
+    </http:request-config>
+
+
+    <!-- TEST 1: Valid order processing -->
+
+    <munit:test name="valid-order-processing-test"
+                description="Verify successful order processing and both transformations">
+
+        <munit:enable-flow-sources>
+            <munit:enable-flow-source value="postOrderFlow"/>
+        </munit:enable-flow-sources>
+
+        <munit:behavior>
+
+            <!-- Verify the outbound request transformation -->
+            <munit-tools:spy processor="http:request">
+
+                <munit-tools:with-attributes>
+                    <munit-tools:with-attribute
+                        attributeName="config-ref"
+                        whereValue="#['downstreamHttpRequestConfig']"/>
+                </munit-tools:with-attributes>
+
+                <munit-tools:before-call>
+                    <munit-tools:assert-that
+                        expression="#[payload.externalOrderReference]"
+                        is="#[MunitTools::equalTo('CEVA-ORD-1001')]"/>
+
+                    <munit-tools:assert-that
+                        expression="#[payload.account]"
+                        is="#[MunitTools::equalTo('CUST-100')]"/>
+
+                    <munit-tools:assert-that
+                        expression="#[sizeOf(payload.orderLines)]"
+                        is="#[MunitTools::equalTo(2)]"/>
+
+                    <munit-tools:assert-that
+                        expression="#[payload.orderLines[0].productCode]"
+                        is="#[MunitTools::equalTo('SKU-001')]"/>
+                </munit-tools:before-call>
+
+            </munit-tools:spy>
+
+            <!-- Mock downstream HTTP response -->
+            <munit-tools:mock-when processor="http:request">
+
+                <munit-tools:with-attributes>
+                    <munit-tools:with-attribute
+                        attributeName="config-ref"
+                        whereValue="#['downstreamHttpRequestConfig']"/>
+                </munit-tools:with-attributes>
+
+                <munit-tools:then-return>
+                    <munit-tools:payload
+                        value="#[readUrl('classpath://mock-downstream-response.json')]"
+                        mediaType="application/json"/>
+                </munit-tools:then-return>
+
+            </munit-tools:mock-when>
+
+        </munit:behavior>
+
+        <munit:execution>
+
+            <http:request
+                method="POST"
+                config-ref="testHttpRequestConfig"
+                path="/orders"
+                outputMimeType="application/json">
+
+                <http:body><![CDATA[
+                    #[readUrl('classpath://input-order.json')]
+                ]]></http:body>
+
+                <http:headers><![CDATA[
+                    #[{'Content-Type': 'application/json'}]
+                ]]></http:headers>
+
+                <http:response-validator>
+                    <http:success-status-code-validator values="200..599"/>
+                </http:response-validator>
+
+            </http:request>
+
+        </munit:execution>
+
+        <munit:validation>
+
+            <munit-tools:assert-that
+                expression="#[attributes.statusCode]"
+                is="#[MunitTools::equalTo(200)]"/>
+
+            <munit-tools:assert-that
+                expression="#[payload.orderReference]"
+                is="#[MunitTools::equalTo('CEVA-ORD-1001')]"/>
+
+            <munit-tools:assert-that
+                expression="#[payload.downstreamOrderNumber]"
+                is="#[MunitTools::equalTo('SO-CEVA-ORD-1001')]"/>
+
+            <munit-tools:assert-that
+                expression="#[payload.status]"
+                is="#[MunitTools::equalTo('ACCEPTED')]"/>
+
+        </munit:validation>
+
+    </munit:test>
+
+
+    <!-- TEST 2: Invalid order validation -->
+
+    <munit:test name="invalid-order-validation-test"
+                description="Verify that an invalid order returns HTTP 400">
+
+        <munit:enable-flow-sources>
+            <munit:enable-flow-source value="postOrderFlow"/>
+        </munit:enable-flow-sources>
+
+        <munit:execution>
+
+            <http:request
+                method="POST"
+                config-ref="testHttpRequestConfig"
+                path="/orders"
+                outputMimeType="application/json">
+
+                <http:body><![CDATA[
+                    #[readUrl('classpath://invalid-order.json')]
+                ]]></http:body>
+
+                <http:headers><![CDATA[
+                    #[{'Content-Type': 'application/json'}]
+                ]]></http:headers>
+
+                <http:response-validator>
+                    <http:success-status-code-validator values="200..599"/>
+                </http:response-validator>
+
+            </http:request>
+
+        </munit:execution>
+
+        <munit:validation>
+
+            <munit-tools:assert-that
+                expression="#[attributes.statusCode]"
+                is="#[MunitTools::equalTo(400)]"/>
+
+            <munit-tools:assert-that
+                expression="#[payload.error]"
+                is="#[MunitTools::equalTo('INVALID_ORDER')]"/>
+
+        </munit:validation>
+
+    </munit:test>
+
+
+    <!-- TEST 3: Downstream connectivity failure -->
+
+    <munit:test name="downstream-failure-handling-test"
+                description="Verify standard HTTP 500 error response when downstream fails">
+
+        <munit:enable-flow-sources>
+            <munit:enable-flow-source value="postOrderFlow"/>
+        </munit:enable-flow-sources>
+
+        <munit:behavior>
+
+            <!-- Simulate downstream connectivity failure -->
+            <munit-tools:mock-when processor="http:request">
+
+                <munit-tools:with-attributes>
+                    <munit-tools:with-attribute
+                        attributeName="config-ref"
+                        whereValue="#['downstreamHttpRequestConfig']"/>
+                </munit-tools:with-attributes>
+
+                <munit-tools:then-return>
+                    <munit-tools:error typeId="HTTP:CONNECTIVITY"/>
+                </munit-tools:then-return>
+
+            </munit-tools:mock-when>
+
+        </munit:behavior>
+
+        <munit:execution>
+
+            <http:request
+                method="POST"
+                config-ref="testHttpRequestConfig"
+                path="/orders"
+                outputMimeType="application/json">
+
+                <http:body><![CDATA[
+                    #[readUrl('classpath://input-order.json')]
+                ]]></http:body>
+
+                <http:headers><![CDATA[
+                    #[{'Content-Type': 'application/json'}]
+                ]]></http:headers>
+
+                <http:response-validator>
+                    <http:success-status-code-validator values="200..599"/>
+                </http:response-validator>
+
+            </http:request>
+
+        </munit:execution>
+
+        <munit:validation>
+
+            <munit-tools:assert-that
+                expression="#[attributes.statusCode]"
+                is="#[MunitTools::equalTo(500)]"/>
+
+            <munit-tools:assert-that
+                expression="#[payload.error]"
+                is="#[MunitTools::equalTo('ORDER_INTEGRATION_ERROR')]"/>
+
+        </munit:validation>
+
+    </munit:test>
+
+</mule>

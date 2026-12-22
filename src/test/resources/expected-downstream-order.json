@@ -1,0 +1,19 @@
+{
+  "externalOrderReference": "CEVA-ORD-1001",
+  "account": "CUST-100",
+  "accountName": "ABC Logistics",
+  "orderLines": [
+    {
+      "productCode": "SKU-001",
+      "orderedQuantity": 10,
+      "price": 25.50
+    },
+    {
+      "productCode": "SKU-002",
+      "orderedQuantity": 5,
+      "price": 40.00
+    }
+  ],
+  "currencyCode": "USD",
+  "sourceSystem": "CEVA_ORDER_DEMO"
+}

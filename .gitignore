@@ -1,0 +1,24 @@
+# Maven generated output
+target/
+**/target/
+
+# Compiled output
+bin/
+**/bin/
+
+# Backup files
+.project_Backup
+*.bak
+*.tmp
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Local secrets
+.env
+.env.*
+!.env.example

@@ -1,0 +1,20 @@
+{
+  "orderId": "CEVA-ORD-1001",
+  "customer": {
+    "customerId": "CUST-100",
+    "name": "ABC Logistics"
+  },
+  "items": [
+    {
+      "sku": "SKU-001",
+      "quantity": 10,
+      "unitPrice": 25.50
+    },
+    {
+      "sku": "SKU-002",
+      "quantity": 5,
+      "unitPrice": 40.00
+    }
+  ],
+  "currency": "USD"
+}

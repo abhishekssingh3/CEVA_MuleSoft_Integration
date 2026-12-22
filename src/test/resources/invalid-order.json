@@ -1,0 +1,8 @@
+{
+  "orderId": "CEVA-ORD-INVALID-001",
+  "customer": {
+    "name": "ABC Logistics"
+  },
+  "items": [],
+  "currency": "USD"
+}

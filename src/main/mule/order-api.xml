@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:http="http://www.mulesoft.org/schema/mule/http"
+      xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+      xmlns="http://www.mulesoft.org/schema/mule/core"
+      xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="
+        http://www.mulesoft.org/schema/mule/core
+        http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+        http://www.mulesoft.org/schema/mule/http
+        http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+        http://www.mulesoft.org/schema/mule/ee/core
+        http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+
+    <!-- Application configuration -->
+    <configuration-properties file="config.yaml"/>
+
+    <!-- Inbound HTTP listener -->
+    <http:listener-config name="httpListenerConfig"
+                          doc:name="HTTP Listener Configuration">
+        <http:listener-connection
+            host="${http.listener.host}"
+            port="${http.listener.port}"/>
+    </http:listener-config>
+
+    <!-- Outbound HTTP connection -->
+    <http:request-config name="downstreamHttpRequestConfig"
+                         doc:name="Downstream HTTP Request Configuration">
+        <http:request-connection
+            host="${downstream.host}"
+            port="${downstream.port}"/>
+    </http:request-config>
+
+    <!-- FLOW 1: Order Processing -->
+    <flow name="postOrderFlow">
+
+        <!-- Receive incoming order -->
+        <http:listener config-ref="httpListenerConfig"
+                       path="/orders"
+                       allowedMethods="POST"
+                       doc:name="Receive Order">
+            <http:response statusCode="#[vars.httpStatus default 200]">
+                <http:headers>
+                    <![CDATA[#[{
+                        "Content-Type": "application/json"
+                    }]]]>
+                </http:headers>
+            </http:response>
+        </http:listener>
+
+        <!-- Initialize variables -->
+        <set-variable variableName="httpStatus"
+                      value="#[200]"
+                      doc:name="Initialize HTTP Status"/>
+
+        <set-variable variableName="requestCorrelationId"
+                      value="#[correlationId]"
+                      doc:name="Preserve Correlation ID"/>
+
+        <logger level="INFO"
+                doc:name="Log Incoming Order"
+                message="Received order: #[payload.orderId default 'UNKNOWN']"/>
+
+        <set-variable variableName="orderReference"
+                      value="#[payload.orderId default 'UNKNOWN']"
+                      doc:name="Set Order Reference"/>
+
+        <!-- Execute validation DataWeave script -->
+        <ee:transform doc:name="Validate Incoming Order">
+            <ee:variables>
+                <ee:set-variable variableName="isInvalidOrder"
+                                 resource="mappings/validate-order.dwl"/>
+            </ee:variables>
+        </ee:transform>
+
+        <!-- Branch based on validation result -->
+        <choice doc:name="Validate Order">
+
+            <!-- Invalid order -->
+            <when expression="#[vars.isInvalidOrder == true]">
+
+                <set-variable variableName="httpStatus"
+                              value="#[400]"
+                              doc:name="Set Bad Request Status"/>
+
+                <ee:transform doc:name="Create Validation Error Response">
+                    <ee:message>
+                        <ee:set-payload>
+                            <![CDATA[%dw 2.0
+output application/json
+---
+{
+    error: "INVALID_ORDER",
+    message: "Order ID, customer ID and valid order items are required. Each item must have a SKU, quantity of at least 1, and a non-negative unit price.",
+    orderReference: vars.orderReference
+}]]>
+                        </ee:set-payload>
+                    </ee:message>
+                </ee:transform>
+
+            </when>
+
+            <!-- Valid order -->
+            <otherwise>
+
+                <!-- Transform incoming order -->
+                <ee:transform doc:name="Transform Order Request">
+                    <ee:message>
+                        <ee:set-payload resource="mappings/order-request.dwl"/>
+                    </ee:message>
+                </ee:transform>
+
+                <!-- Submit to mock downstream API -->
+                <http:request method="POST"
+                              config-ref="downstreamHttpRequestConfig"
+                              path="${downstream.path}"
+                              doc:name="Submit Order to Downstream API">
+                    <http:headers>
+                        <![CDATA[#[{
+                            "Content-Type": "application/json",
+                            "X-Correlation-ID": vars.requestCorrelationId
+                        }]]]>
+                    </http:headers>
+                </http:request>
+
+                <logger level="INFO"
+                        doc:name="Log Downstream Response"
+                        message="Downstream response received for order: #[vars.orderReference]"/>
+
+                <!-- Transform downstream acknowledgement -->
+                <ee:transform doc:name="Transform Order Response">
+                    <ee:message>
+                        <ee:set-payload resource="mappings/order-response.dwl"/>
+                    </ee:message>
+                </ee:transform>
+
+            </otherwise>
+
+        </choice>
+
+        <!-- Flow-level error handling -->
+        <error-handler ref="Global_Error_Handler"/>
+
+    </flow>
+
+    <!-- FLOW 2: Mock Downstream Order API -->
+    <flow name="mockDownstreamOrderFlow">
+
+        <http:listener config-ref="httpListenerConfig"
+                       path="/mock/orders"
+                       allowedMethods="POST"
+                       doc:name="Mock Downstream Order Endpoint"/>
+
+        <logger level="INFO"
+                doc:name="Log Mock Order Request"
+                message="Mock downstream received order: #[payload.externalOrderReference default 'UNKNOWN']"/>
+
+        <ee:transform doc:name="Generate Mock Downstream Response">
+            <ee:message>
+                <ee:set-payload>
+                    <![CDATA[%dw 2.0
+output application/json
+---
+{
+    orderNumber: "SO-" ++ (payload.externalOrderReference default "UNKNOWN"),
+    status: "ACCEPTED",
+    message: "Order accepted by mock downstream system"
+}]]>
+                </ee:set-payload>
+            </ee:message>
+        </ee:transform>
+
+        <logger level="INFO"
+                doc:name="Log Mock Downstream Result"
+                message="Mock downstream order processing completed."/>
+
+    </flow>
+
+    <!-- GLOBAL ERROR HANDLER -->
+    <error-handler name="Global_Error_Handler">
+
+        <on-error-continue type="ANY"
+                           logException="true"
+                           doc:name="Handle Integration Error">
+
+            <set-variable variableName="httpStatus"
+                          value="#[500]"
+                          doc:name="Set Internal Server Error Status"/>
+
+            <logger level="ERROR"
+                    doc:name="Log Integration Error"
+                    message="Order integration failed. Correlation ID: #[vars.requestCorrelationId default 'UNKNOWN']"/>
+
+            <ee:transform doc:name="Create Standard Error Response">
+                <ee:message>
+                    <ee:set-payload>
+                        <![CDATA[%dw 2.0
+output application/json
+---
+{
+    error: "ORDER_INTEGRATION_ERROR",
+    message: "The order could not be processed.",
+    correlationId: vars.requestCorrelationId default "UNKNOWN",
+    orderReference: vars.orderReference default "UNKNOWN"
+}]]>
+                    </ee:set-payload>
+                </ee:message>
+            </ee:transform>
+
+        </on-error-continue>
+
+    </error-handler>
+
+</mule>
