@@ -1,23 +1,34 @@
-# CEVA MuleSoft Order Integration Demo
+# CEVA MuleSoft Order Integration – Migration POC
 
 ## 1. Overview
 
-This project is a synthetic MuleSoft REST-to-REST order integration created as a representative source application for the CEVA AI-assisted integration migration Proof of Concept (POC).
+This repository contains a representative MuleSoft REST-to-REST order integration developed as a technical demonstration for the **CEVA AI-Assisted Integration Migration Proof of Concept (POC)**.
 
-The demonstration represents a typical integration pattern in which an inbound order request is received, validated, transformed using DataWeave, submitted to a downstream REST API and acknowledged to the original caller.
+The application demonstrates a typical enterprise integration pattern in which an inbound order request is received, validated, transformed using DataWeave, submitted to a downstream REST API and acknowledged to the original caller.
 
-The application is designed to provide representative MuleSoft source artefacts for migration assessment and transformation into SEEBURGER iPaaS integration artefacts.
+The purpose of this implementation is to provide a structured MuleSoft source application and its associated technical artefacts for integration assessment, migration analysis and potential transformation into executable SEEBURGER iPaaS integration artefacts.
 
-**Important:** This is a technical demonstration using synthetic data and a mock downstream service. It is not a CEVA production integration and does not connect to CEVA ERP, WMS, TMS or other enterprise systems.
+The demonstration includes:
+
+- MuleSoft application flows and orchestration.
+- REST API implementation and OpenAPI specification.
+- DataWeave request and response transformations.
+- Input validation and error handling.
+- HTTP-based downstream communication.
+- Application configuration and logging.
+- MUnit test artefacts and sample test payloads.
+- Maven build and application dependency configuration.
+
+**Important:** This is a synthetic technical demonstration using sample data and a mock downstream service. It is not a CEVA production integration and does not connect to CEVA ERP, WMS, TMS or any other enterprise system.
 
 ## 2. Business Scenario
 
 An upstream application submits an order through a REST API.
 
-The MuleSoft application:
+The MuleSoft application performs the following processing:
 
-1. Receives the order through an HTTP Listener.
-2. Performs basic mandatory-field validation.
+1. Receives the incoming order through an HTTP Listener.
+2. Validates mandatory order and customer information.
 3. Preserves the original order reference.
 4. Transforms the inbound order into the downstream order structure using DataWeave.
 5. Sends the transformed order to a mock downstream REST endpoint.
@@ -25,39 +36,45 @@ The MuleSoft application:
 7. Transforms the acknowledgement into a standard response.
 8. Returns the response to the original caller.
 
+The scenario represents a common enterprise integration pattern involving API-based communication, data transformation, orchestration and error handling.
+
 ## 3. Integration Architecture
 
+The logical integration flow is illustrated below:
+
 ```text
-Upstream Order Application
-          |
-          | POST /orders
-          v
-MuleSoft HTTP Listener
-          |
-          v
-Order Validation
-          |
-          v
-DataWeave Request Mapping
-          |
-          v
-HTTP Request Connector
-          |
-          | POST /mock/orders
-          v
-Mock Downstream Order API
-          |
-          v
-Downstream Acknowledgement
-          |
-          v
-DataWeave Response Mapping
-          |
-          v
-HTTP Response to Caller
+          Upstream Order Application
+                     |
+                     | POST /orders
+                     v
+              MuleSoft HTTP Listener
+                     |
+                     v
+                Order Validation
+                     |
+                     v
+             DataWeave Request Mapping
+                     |
+                     v
+              HTTP Request Connector
+                     |
+                     | POST /mock/orders
+                     v
+             Mock Downstream Order API
+                     |
+                     v
+             Downstream Acknowledgement
+                     |
+                     v
+             DataWeave Response Mapping
+                     |
+                     v
+              HTTP Response to Caller
 ```
 
 The inbound and mock downstream endpoints are hosted by the same Mule application for demonstration purposes.
+
+This approach keeps the POC self-contained and allows the integration flow to be demonstrated without requiring connectivity to external enterprise applications.
 
 ## 4. Technology Stack
 
@@ -66,24 +83,32 @@ The inbound and mock downstream endpoints are hosted by the same Mule applicatio
 | Integration platform | MuleSoft Anypoint Platform |
 | Runtime baseline | Mule Runtime 4.8.0 |
 | Java baseline | Java 17 |
-| Build tool | Maven |
+| Build tool | Apache Maven |
 | Application implementation | Mule XML |
 | Transformation language | DataWeave 2.0 |
 | Inbound protocol | HTTP/REST |
 | Outbound protocol | HTTP/REST |
 | API contract | OpenAPI 3.0.3 |
 | Logging | Log4j2 |
-| Test framework | MUnit – planned configuration |
+| Automated testing framework | MUnit |
 
-## 5. Project Structure
+## 5. Repository Structure
+
+The repository is organised to separate application implementation, API specifications, transformation logic, configuration and test artefacts.
 
 ```text
-CEVA_MuleSoft_Order_Integration/
+CEVA_MuleSoft_Integration/
 |
 |-- pom.xml
 |-- mule-artifact.json
 |-- README.md
+|-- LICENSE
 |-- SAMPLE_ORIGIN.md
+|-- .gitignore
+|
+|-- .classpath
+|-- .project
+|-- .settings/
 |
 |-- src/
     |
@@ -107,13 +132,31 @@ CEVA_MuleSoft_Order_Integration/
     |
     |-- test/
         |
+        |-- munit/
+        |   |-- order-processing-test.xml
+        |
         |-- resources/
-            |-- input-order.json
             |-- expected-downstream-order.json
-            |-- mock-downstream-response.json
+            |-- input-order.json
             |-- invalid-order.json
-            |--missing-sku.json
+            |-- missing-sku.json
+            |-- mock-downstream-response.json
 ```
+
+### Key application artefacts
+
+| Artefact | Description |
+|---|---|
+| `order-api.xml` | Main Mule application flows and integration orchestration |
+| `order-api.yaml` | OpenAPI specification for the REST API |
+| `order-request.dwl` | Transformation of inbound order data |
+| `order-response.dwl` | Transformation of downstream acknowledgement |
+| `validate-order.dwl` | Order validation logic |
+| `config.yaml` | Application endpoint and environment configuration |
+| `log4j2.xml` | Logging configuration |
+| `order-processing-test.xml` | MUnit test suite |
+| `pom.xml` | Maven dependencies and build configuration |
+| `mule-artifact.json` | Mule application runtime metadata |
 
 ## 6. API Details
 
@@ -122,9 +165,9 @@ CEVA_MuleSoft_Order_Integration/
 | Property | Value |
 |---|---|
 | HTTP method | POST |
-| Resource path | /orders |
-| Local URL | http://localhost:9090/orders |
-| Content type | application/json |
+| Resource path | `/orders` |
+| Local URL | `http://localhost:9090/orders` |
+| Content type | `application/json` |
 | Success response | HTTP 200 |
 | Validation failure | HTTP 400 |
 | Integration failure | HTTP 500 |
@@ -134,13 +177,17 @@ CEVA_MuleSoft_Order_Integration/
 | Property | Value |
 |---|---|
 | HTTP method | POST |
-| Resource path | /mock/orders |
-| Local URL | http://localhost:9090/mock/orders |
-| Content type | application/json |
+| Resource path | `/mock/orders` |
+| Local URL | `http://localhost:9090/mock/orders` |
+| Content type | `application/json` |
 
-The mock endpoint simulates successful downstream order acceptance. It does not persist orders in a database or connect to a real enterprise application.
+The mock endpoint simulates successful downstream order acceptance.
+
+It does not persist orders in a database or connect to a real enterprise application.
 
 ## 7. Sample Inbound Request
+
+The following sample payload represents an order submitted by an upstream application:
 
 ```json
 {
@@ -165,31 +212,47 @@ The mock endpoint simulates successful downstream order acceptance. It does not 
 }
 ```
 
+A corresponding sample request is available in:
+
+`src/test/resources/input-order.json`
+
 ## 8. Data Transformation
 
-The request mapping is implemented in:
+The application uses DataWeave 2.0 to transform the incoming order into the downstream order structure.
+
+### 8.1 Request Transformation
+
+Implementation:
 
 `src/main/resources/mappings/order-request.dwl`
 
-It converts the inbound order into the downstream structure.
-
-Example:
+The mapping converts the source order fields into the target downstream representation.
 
 | Inbound field | Downstream field |
 |---|---|
-| orderId | externalOrderReference |
-| customer.customerId | account |
-| customer.name | accountName |
-| items[].sku | orderLines[].productCode |
-| items[].quantity | orderLines[].orderedQuantity |
-| items[].unitPrice | orderLines[].price |
-| currency | currencyCode |
+| `orderId` | `externalOrderReference` |
+| `customer.customerId` | `account` |
+| `customer.name` | `accountName` |
+| `items[].sku` | `orderLines[].productCode` |
+| `items[].quantity` | `orderLines[].orderedQuantity` |
+| `items[].unitPrice` | `orderLines[].price` |
+| `currency` | `currencyCode` |
 
-The response mapping is implemented in:
+### 8.2 Response Transformation
+
+Implementation:
 
 `src/main/resources/mappings/order-response.dwl`
 
-It converts the downstream acknowledgement into the standard response returned to the caller.
+This transformation converts the downstream acknowledgement into the standard response returned to the original caller.
+
+### 8.3 Validation Transformation
+
+Implementation:
+
+`src/main/resources/mappings/validate-order.dwl`
+
+The validation logic checks mandatory order information and identifies invalid or incomplete order requests before downstream submission.
 
 ## 9. Configuration
 
@@ -197,59 +260,73 @@ Application configuration is maintained in:
 
 `src/main/resources/config.yaml`
 
-The local demonstration uses:
+The local demonstration uses the following configuration:
 
-- Inbound listener host: 0.0.0.0
-- Inbound listener port: 9090
-- Downstream host: localhost
-- Downstream port: 9090
-- Downstream path: /mock/orders
+| Configuration | Value |
+|---|---|
+| Inbound listener host | `0.0.0.0` |
+| Inbound listener port | `9090` |
+| Downstream host | `localhost` |
+| Downstream port | `9090` |
+| Downstream path | `/mock/orders` |
 
-The Mule application must load this configuration using its configuration-properties declaration.
+The Mule application loads the configuration through its configuration-properties declaration.
 
-Do not add production credentials or real CEVA endpoint details to this demonstration.
+The demonstration does not contain production credentials, real CEVA endpoint details or enterprise connection information.
 
 ## 10. Error Handling
 
-The current implementation includes basic order validation and a global integration error handler.
+The application implements basic order validation and a global integration error handler.
 
 | Scenario | Expected behaviour |
 |---|---|
-| Valid order | Submit to downstream mock API |
+| Valid order | Submit order to downstream mock API |
 | Missing order ID | HTTP 400 |
 | Missing customer ID | HTTP 400 |
 | Empty items array | HTTP 400 |
+| Missing SKU | Validation failure |
 | Unexpected integration error | HTTP 500 |
 
-These behaviours must be verified through runtime execution and automated tests before the application is treated as validated.
+The error-handling approach demonstrates how validation failures and unexpected integration exceptions can be managed and communicated to the calling application.
 
 ## 11. Build and Execution
 
-### Prerequisites
+### 11.1 Prerequisites
 
-- Anypoint Studio compatible with Mule Runtime 4.8.0
-- Java 17
-- Maven
-- Access to the required MuleSoft Maven repositories
-- HTTP port 9090 available
+The following software and access are required:
 
-### Build
+- Anypoint Studio compatible with Mule Runtime 4.8.0.
+- Java 17.
+- Apache Maven.
+- Access to the required MuleSoft Maven repositories.
+- HTTP port 9090 available locally.
 
-From the project root:
+### 11.2 Clone the Repository
+
+```bash
+git clone https://github.com/abhishekssingh3/CEVA_MuleSoft_Integration.git
+cd CEVA_MuleSoft_Integration
+```
+
+### 11.3 Build the Application
+
+From the project root, execute:
 
 ```bash
 mvn clean package
 ```
 
-### Run
+The Maven build packages the Mule application and executes the configured build lifecycle.
 
-Import the project into Anypoint Studio as an existing Mule project and run it using the configured Mule Runtime.
+### 11.4 Run the Application
 
-The application should expose its inbound API at:
+Import the repository into Anypoint Studio as an existing Mule project and run it using the configured Mule Runtime.
+
+The application should expose the inbound API at:
 
 `http://localhost:9090/orders`
 
-### Submit a sample order
+### 11.5 Submit a Sample Order
 
 ```bash
 curl -X POST http://localhost:9090/orders \
@@ -257,7 +334,7 @@ curl -X POST http://localhost:9090/orders \
   -d @src/test/resources/input-order.json
 ```
 
-Expected success response:
+Expected successful response:
 
 ```json
 {
@@ -269,7 +346,7 @@ Expected success response:
 }
 ```
 
-### Test invalid order
+### 11.6 Test an Invalid Order
 
 ```bash
 curl -X POST http://localhost:9090/orders \
@@ -277,31 +354,83 @@ curl -X POST http://localhost:9090/orders \
   -d @src/test/resources/invalid-order.json
 ```
 
-Expected HTTP status: 400.
+Expected HTTP status: `400`
 
-## 12. Migration POC Relevance
+Additional sample payloads are available under:
 
-This application contains representative source artefacts for evaluating AI-assisted integration migration.
+`src/test/resources/`
 
-| Source artefact | Migration assessment purpose |
+## 12. Testing and Validation
+
+The repository includes sample payloads and an MUnit test suite to support functional validation and regression testing.
+
+### 12.1 Test Artefacts
+
+| Test artefact | Purpose |
 |---|---|
-| order-api.xml | Flow orchestration and connector configuration |
-| order-request.dwl | Source-to-target transformation logic |
-| order-response.dwl | Response transformation |
-| config.yaml | Environment and endpoint configuration |
-| order-api.yaml | API contract and schema |
-| Error handler | Error propagation and response behaviour |
-| Test payloads | Functional parity and regression validation |
-| pom.xml | Connector and application dependencies |
-| mule-artifact.json | Runtime compatibility metadata |
+| `input-order.json` | Valid inbound order |
+| `expected-downstream-order.json` | Expected transformed downstream order |
+| `mock-downstream-response.json` | Mock downstream acknowledgement |
+| `invalid-order.json` | Invalid order scenario |
+| `missing-sku.json` | Missing SKU validation scenario |
+| `order-processing-test.xml` | MUnit test suite |
 
-The migration assessment should determine how these source constructs can be represented in a canonical integration model and translated into executable SEEBURGER artefacts.
+### 12.2 Validation Summary
 
-OpenAPI import alone is not sufficient to reproduce the complete Mule integration.
+The implementation has undergone local build and API verification.
 
-## 13. Current Scope Limitations
+| Validation activity | Status |
+|---|---|
+| Maven application build | Successfully completed |
+| Local API request/response verification | Performed |
+| Invalid request verification | Performed |
+| Missing SKU scenario verification | Performed |
+| MUnit automated test execution | To be confirmed in the target Mule runtime environment |
 
-The demonstration currently excludes:
+The MUnit test artefacts are included in the repository. Their presence should not be interpreted as confirmation that the complete automated test suite has passed.
+
+## 13. Migration POC Relevance
+
+This application provides representative MuleSoft source artefacts for evaluating AI-assisted integration migration.
+
+The artefacts can be used to assess how source-platform constructs can be analysed, represented in a canonical integration model and translated into executable SEEBURGER iPaaS integration artefacts.
+
+| MuleSoft source artefact | Migration assessment purpose |
+|---|---|
+| `order-api.xml` | Flow orchestration, processing sequence and connector configuration |
+| `order-request.dwl` | Source-to-target data transformation logic |
+| `order-response.dwl` | Downstream response transformation |
+| `validate-order.dwl` | Validation rules and business logic |
+| `config.yaml` | Environment and endpoint configuration |
+| `order-api.yaml` | API contract, resource definitions and schemas |
+| Global error handler | Error propagation and response behaviour |
+| MUnit test suite | Functional validation and regression testing |
+| Sample JSON payloads | Input/output comparison and transformation validation |
+| `pom.xml` | Application dependencies and connector references |
+| `mule-artifact.json` | Mule runtime compatibility metadata |
+
+### 13.1 Potential Migration Assessment Activities
+
+The source package can support the following assessment activities:
+
+1. **Source analysis:** Identify Mule flows, processors, connectors, dependencies and application configuration.
+2. **Transformation analysis:** Understand DataWeave scripts, source-to-target field mappings and transformation rules.
+3. **API assessment:** Analyse REST resources, methods, payload structures and OpenAPI specifications.
+4. **Orchestration assessment:** Identify processing sequences, routing logic and downstream communication patterns.
+5. **Error-handling assessment:** Review validation behaviour, exception handling and response management.
+6. **Canonical representation:** Determine how the source integration can be represented in a platform-independent integration model.
+7. **Target-platform mapping:** Assess how source constructs can be mapped to corresponding SEEBURGER iPaaS capabilities.
+8. **Functional parity assessment:** Compare source and target behaviour using sample payloads and regression test scenarios.
+
+OpenAPI import alone is not sufficient to reproduce the complete Mule integration. Flow orchestration, transformation logic, connector behaviour, configuration and error handling must also be considered.
+
+The actual target-platform implementation and its functional equivalence must be independently validated.
+
+## 14. Current Scope and Limitations
+
+The demonstration is intentionally limited to a REST-based order integration scenario.
+
+The following capabilities are outside the current scope:
 
 - Real CEVA ERP, WMS or TMS connectivity.
 - Database persistence.
@@ -312,19 +441,32 @@ The demonstration currently excludes:
 - Production-grade retry and dead-letter handling.
 - Production secrets management.
 - High availability and performance testing.
+- Enterprise monitoring and operational alerting.
 
-These capabilities should only be introduced if agreed as additional POC scope.
+These capabilities should only be introduced if agreed as additional POC requirements.
 
-## 14. Validation Status
+## 15. Repository Deliverables
 
-This project is a working demonstration under development.
+The repository provides a structured MuleSoft source package containing:
 
-The Maven build, Mule runtime deployment, API behaviour and automated tests must be validated in Anypoint Studio or an equivalent Mule runtime environment.
+- Mule application implementation.
+- OpenAPI specification.
+- DataWeave transformation scripts.
+- Application configuration and logging.
+- Error-handling implementation.
+- MUnit test artefacts.
+- Sample input and expected output payloads.
+- Maven build configuration.
+- Technical documentation.
 
-Do not treat expected responses documented here as evidence of successful runtime testing until the corresponding tests have passed.
+Together, these artefacts provide a starting point for source integration analysis, migration assessment and target-platform implementation activities.
 
-## 15. Disclaimer
+## 16. Disclaimer
 
-This project is a synthetic technical demonstration for integration migration assessment.
+This repository contains a synthetic technical demonstration prepared for integration migration assessment.
 
-It is not an official CEVA production integration, does not contain CEVA proprietary integration specifications and does not imply that the target SEEBURGER implementation has been generated or validated.
+It is not an official CEVA production integration and does not contain CEVA proprietary integration specifications, production credentials or enterprise connectivity details.
+
+The demonstration does not imply that a target SEEBURGER implementation has already been generated, deployed or validated.
+
+Any migration outcome must be assessed and validated independently against the agreed POC requirements, functional expectations and target-platform capabilities.
