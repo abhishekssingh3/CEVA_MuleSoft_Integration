@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:http="http://www.mulesoft.org/schema/mule/http"
+      xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+      xmlns="http://www.mulesoft.org/schema/mule/core"
+      xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="
+        http://www.mulesoft.org/schema/mule/core
+        http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+        http://www.mulesoft.org/schema/mule/http
+        http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+        http://www.mulesoft.org/schema/mule/ee/core
+        http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+
+    <!-- CEVA Test HTTP Listener Configuration -->
+    <http:listener-config
+        name="CEVA_Test_Listener_Config"
+        doc:name="CEVA Test Listener Configuration">
+
+        <http:listener-connection
+            host="0.0.0.0"
+            port="9091" />
+
+    </http:listener-config>
+
+    <!-- Independent CEVA Transformation Test Flow -->
+    <flow name="cevaTransformTestFlow">
+
+        <!-- Receive CEVA Order JSON -->
+        <http:listener
+            doc:name="CEVA Test Listener"
+            config-ref="CEVA_Test_Listener_Config"
+            path="/ceva/transform"
+            allowedMethods="POST" />
+
+        <!-- Execute External DataWeave Transformation -->
+        <ee:transform doc:name="CEVA Order Transformation">
+
+            <ee:message>
+                <ee:set-payload
+                resource="mappings/ceva-order-transform.dwl" />
+            </ee:message>
+
+        </ee:transform>
+
+        <!-- Log transformed response -->
+        <logger
+            level="INFO"
+            doc:name="Log CEVA Transformed Output"
+            message="CEVA order transformation completed successfully." />
+
+    </flow>
+
+</mule>

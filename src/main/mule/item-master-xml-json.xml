@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:http="http://www.mulesoft.org/schema/mule/http"
+      xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+      xmlns="http://www.mulesoft.org/schema/mule/core"
+      xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="
+        http://www.mulesoft.org/schema/mule/core
+        http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+        http://www.mulesoft.org/schema/mule/http
+        http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+        http://www.mulesoft.org/schema/mule/ee/core
+        http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+
+    <http:listener-config
+        name="Item_Master_XML_Listener_Config"
+        doc:name="Item Master XML Listener Configuration">
+
+        <http:listener-connection
+            host="0.0.0.0"
+            port="9092" />
+
+    </http:listener-config>
+
+    <flow name="itemMasterXmlToJsonFlow">
+
+        <http:listener
+            doc:name="Item Master XML Input"
+            config-ref="Item_Master_XML_Listener_Config"
+            path="/item-master/transform"
+            allowedMethods="POST" />
+
+        <ee:transform doc:name="Transform Item Master XML to JSON">
+            <ee:message>
+                <ee:set-payload
+                    resource="mappings/item-master-xml-json.dwl" />
+            </ee:message>
+        </ee:transform>
+
+        <logger
+            level="INFO"
+            doc:name="Log Item Master Transformation"
+            message="Item Master XML to JSON transformation completed successfully." />
+
+    </flow>
+
+</mule>

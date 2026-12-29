@@ -1,0 +1,227 @@
+{
+    "UpdatedTimestamp": "2026-12-29T09:35:25.584",
+    "CreatedTimestamp": "2026-12-29T09:35:19.01",
+    "custContextOutput": {
+        "CrossComponentCtx": {
+            "Properties": [
+                {
+                    "Key": "ExternalBusinessUnit",
+                    "Value": "VLV952",
+                    "OldValue": null
+                }
+            ]
+        }
+    },
+    "BusinessDate": null,
+    "MaxFulfillmentStatusId": "2000",
+    "IsCancelled": false,
+    "Extended": {
+        "BusinessUnit": "VLV952",
+        "CEVAFlexibleShortText02": null,
+        "CEVAFlexibleShortText01": null
+    },
+    "CustomerId": "238127",
+    "OrderId": "809115781314914477",
+    "OrderExtension1": null,
+    "CurrencyCode": "EUR",
+    "OrderLine": [
+        {
+            "ShipToAddress": {
+                "AddressName": null,
+                "IsResidential": false,
+                "AvsReason": null,
+                "Address": {
+                    "Email": "corentin.livan@gmail.com",
+                    "FirstName": "Corentin Livan",
+                    "State": null,
+                    "Phone": "0681456254",
+                    "Address2": null,
+                    "Address3": null,
+                    "Country": "FR",
+                    "PostalCode": "56860",
+                    "LastName": null,
+                    "Address1": "1 Impasse du Purgatoire",
+                    "City": "Sene",
+                    "County": null
+                },
+                "IsAddressVerified": true,
+                "AddressId": "6e4ac9cfcde60f5832a8b3fa73b"
+            },
+            "MaxFulfillmentStatusId": "2000",
+            "OrderLineCancelHistory": [
+            ],
+            "IsCancelled": false,
+            "Extended": {
+                "CEVAFlexibleShortText02": null,
+                "CEVAFlexibleShortText01": null,
+                "InitialOrderedQuantity": null
+            },
+            "Quantity": 1.0,
+            "EstimatedDeliveryDate": "2027-01-01T15:05:00",
+            "ItemDescription": "RETAIL BUNDLE, STEAM CONTROLLER",
+            "ItemId": "20004859660",
+            "PhysicalOriginId": "NL-WLK-01",
+            "OrderLineExtension1": null,
+            "FulfillmentStatus": "Allocated",
+            "UOM": "Unit",
+            "Allocation": [
+                {
+                    "Status": {
+                        "StatusId": "Open"
+                    },
+                    "UOM": "Unit",
+                    "EarliestDeliveryDate": "2027-01-01T15:05:00",
+                    "CarrierCode": "GLS",
+                    "Quantity": 1.0
+                }
+            ],
+            "OrderLineId": "4",
+            "ItemShortDescription": "RETAIL BUNDLE, STEAM CONTROLLER",
+            "QuantityDetail": [
+                {
+                    "UOM": "Unit",
+                    "QuantityDetailId": "102372639407196528021",
+                    "Quantity": 0.0,
+                    "StatusId": "1000",
+                    "ItemId": "20004859660"
+                },
+                {
+                    "UOM": "Unit",
+                    "QuantityDetailId": "1023747818389248853317",
+                    "Quantity": 1.0,
+                    "StatusId": "2000",
+                    "ItemId": "20004859660"
+                }
+            ],
+            "ChangeLog": {
+                "ModTypes": {
+                    "OrderLine": [
+                        "OrderLine::PublishCount",
+                        "OrderLine::Allocation::EarliestShipDate",
+                        "OrderLine::MaxFulfillmentStatusId"
+                    ],
+                    "QuantityDetail": [
+                        "QuantityDetail::QuantityStatus::Increase::2000"
+                    ]
+                }
+            },
+            "LineProcessInfo": {
+                "Price": 444.44,
+                "ItemPrice": null
+            },
+            "MinFulfillmentStatusId": "2000",
+            "AlternateOrderLineId": null,
+            "LineType": null
+        },
+        {
+            "ShipToAddress": {
+                "AddressName": null,
+                "IsResidential": false,
+                "AvsReason": null,
+                "Address": {
+                    "Email": "corentin.livan@gmail.com",
+                    "FirstName": "Corentin Livan",
+                    "State": null,
+                    "Phone": "0681456254",
+                    "Address2": null,
+                    "Address3": null,
+                    "Country": "FR",
+                    "PostalCode": "56860",
+                    "LastName": null,
+                    "Address1": "1 Impasse du Purgatoire",
+                    "City": "Sene",
+                    "County": null
+                },
+                "IsAddressVerified": true,
+                "AddressId": "6e4ac9cfcde60f5832a8b3fa73b"
+            },
+            "MaxFulfillmentStatusId": "2000",
+            "OrderLineCancelHistory": [
+            ],
+            "IsCancelled": false,
+            "Extended": {
+                "CEVAFlexibleShortText02": null,
+                "CEVAFlexibleShortText01": null,
+                "InitialOrderedQuantity": null
+            },
+            "Quantity": 1.0,
+            "EstimatedDeliveryDate": "2027-01-01T15:05:00",
+            "ItemDescription": " RETAIL 512 GB STEAM DECK NA/JP/TW",
+            "ItemId": "1004568508",
+            "PhysicalOriginId": "NL-WLK-01",
+            "OrderLineExtension1": null,
+            "FulfillmentStatus": "Allocated",
+            "UOM": "Unit",
+            "Allocation": [
+                {
+                    "Status": {
+                        "StatusId": "Open"
+                    },
+                    "UOM": "Unit",
+                    "EarliestDeliveryDate": "2027-01-01T15:05:00",
+                    "CarrierCode": "GLS",
+                    "Quantity": 1.0
+                }
+            ],
+            "OrderLineId": "2",
+            "ItemShortDescription": " RETAIL 512 GB STEAM DECK NA/JP/TW",
+            "QuantityDetail": [
+                {
+                    "UOM": "Unit",
+                    "QuantityDetailId": "1023726210715982437158",
+                    "Quantity": 0.0,
+                    "StatusId": "1000",
+                    "ItemId": "1004568508"
+                },
+                {
+                    "UOM": "Unit",
+                    "QuantityDetailId": "1023747796958642555520",
+                    "Quantity": 1.0,
+                    "StatusId": "2000",
+                    "ItemId": "1004568508"
+                }
+            ],
+            "ChangeLog": {
+                "ModTypes": {
+                    "OrderLine": [
+                        "OrderLine::PublishCount",
+                        "OrderLine::Allocation::EarliestShipDate",
+                        "OrderLine::MaxFulfillmentStatusId"
+                    ],
+                    "QuantityDetail": [
+                        "QuantityDetail::QuantityStatus::Increase::2000"
+                    ]
+                }
+            },
+            "LineProcessInfo": {
+                "Price": 555.0,
+                "ItemPrice": null
+            },
+            "MinFulfillmentStatusId": "2000",
+            "AlternateOrderLineId": null,
+            "LineType": null
+        }
+    ],
+    "ExternalBusinessUnit": "VLV952",
+    "CapturedDate": "2026-12-29T09:35:19.01",
+    "OrderLineCount": 2,
+    "OrderNote": [
+    ],
+    "ChangeLog": {
+        "ModTypes": {
+            "Order": [
+                "Order::Hold::Apply"
+            ],
+            "OrderLine": [
+                "OrderLine::PublishCount",
+                "OrderLine::Allocation::EarliestShipDate",
+                "OrderLine::MaxFulfillmentStatusId"
+            ],
+            "QuantityDetail": [
+                "QuantityDetail::QuantityStatus::Increase::2000"
+            ]
+        }
+    },
+    "OrderTotal": 0.0,
+    "MinFulfillmentStatusId": "2000"
+}
